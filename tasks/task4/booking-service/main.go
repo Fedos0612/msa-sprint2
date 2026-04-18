@@ -7,21 +7,23 @@ import (
 	"os"
 )
 
-func main() {
-	enableFeatureX := os.Getenv("ENABLE_FEATURE_X") == "true"
-
-	http.HandleFunc("/ping", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintf(w, "pong")
-	})
-
-	// TODO: Feature flag route
-	// if ENABLE_FEATURE_X=true, expose /feature
-	if enableFeatureX {
-		http.HandleFunc("/feature", func(w http.ResponseWriter, r *http.Request) {
-			fmt.Fprintf(w, "Feature X is enabled!")
-		})
+func pingHandler(w http.ResponseWriter, r *http.Request) {
+	if os.Getenv("ENABLE_FEATURE_X") == "true" {
+		fmt.Fprint(w, "pong-feature-x")
+		return
 	}
+	fmt.Fprint(w, "pong")
+}
 
-	log.Println("Server running on :8080")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+func readyHandler(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprint(w, "ready")
+}
+
+func main() {
+	http.HandleFunc("/ping", pingHandler)
+	http.HandleFunc("/ready", readyHandler)
+
+	port := "8080"
+	log.Printf("booking-service started on :%s", port)
+	log.Fatal(http.ListenAndServe(":"+port, nil))
 }
